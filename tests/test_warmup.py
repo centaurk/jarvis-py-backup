@@ -1,3 +1,4 @@
+import config.settings as settings
 import pytest
 
 import core.warmup as w
@@ -31,8 +32,8 @@ def test_warmup_uses_the_small_context_window(monkeypatch):
     monkeypatch.setattr(w, "_free_gb", lambda: 16.0)
     monkeypatch.setattr(w, "_post", lambda url, json=None, timeout=None: captured.update(json))
     w._warm_ollama()
-    assert captured["options"]["num_ctx"] == 2048
-    assert captured["keep_alive"] == "10m"
+    assert captured["options"]["num_ctx"] == settings.LLM_NUM_CTX
+    assert captured["keep_alive"] == settings.LLM_KEEP_ALIVE
 
 
 def test_run_warmup_runs_all_tasks_in_order():

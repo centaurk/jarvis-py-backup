@@ -2,7 +2,7 @@ import os
 
 from core.paths import resource_dir
 
-MODEL_NAME = "phi3"
+MODEL_NAME = "qwen2.5-coder:1.5b-instruct"
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 
@@ -15,10 +15,10 @@ OLLAMA_TAGS_URL = "http://localhost:11434/api/tags"
 
 # Context window. Prompts are a few hundred tokens; Ollama's default reserves far
 # more KV cache, which is most of the RAM the model needs beyond its weights.
-LLM_NUM_CTX = 2048
+LLM_NUM_CTX = 512
 
-# Unload the model after 10 idle minutes so a busy machine gets its RAM back.
-LLM_KEEP_ALIVE = "10m"
+# Keep the model loaded for 30 idle minutes to reduce repeated load delays.
+LLM_KEEP_ALIVE = "30m"
 
 # A terse assistant should answer, not improvise.
 LLM_TEMPERATURE = 0.2
@@ -38,16 +38,11 @@ LLM_DOWN_SECONDS = 30
 # Wake-word sensitivity. 0.6 suited the old (degraded MME) capture path. With
 # clean WASAPI capture + resampling (see openwakeword_listener), ambient sits
 # near 0, but real "hey jarvis" utterances vary a lot by distance/articulation:
-# measured peaks ranged 0.47 (quiet) to 0.97 (clear). On some voices/mics a quiet
-# pass peaks ~0.5 but only crosses the bar for a SINGLE frame, so a 2-consecutive
-# requirement silently dropped ~4 of 5 attempts (the "it can't hear me" bug). With
-# ambient staying well under 0.3, a single frame over threshold is a safe trigger,
-# so WAKE_CONSECUTIVE is 1. Raise it to 2 if you get false wakes; lower THRESHOLD
-# if it still misses you.
+# Require three consecutive frames above the wake threshold to reduce false wakes.
+# If genuine wake phrases are missed, review the threshold and debounce together.
 WAKE_THRESHOLD = 0.3
 
-WAKE_CONSECUTIVE = 1
-
+WAKE_CONSECUTIVE = 3
 SESSION_TIMEOUT = 20
 
 VOICE_RATE = -25
@@ -67,7 +62,7 @@ MAX_ENERGY_THRESHOLD = 400
 STT_PAUSE_SECONDS = 0.9
 
 # Longest utterance (seconds). If end-of-speech is never detected (noise), this
-# is the worst-case wait before Jarvis answers — it was 12.
+# is the maximum phrase capture duration before recognition stops.
 STT_PHRASE_LIMIT = 8
 
 MEMORY_SIMILARITY_THRESHOLD = 0.55
@@ -78,12 +73,7 @@ MEMORY_SIMILARITY_THRESHOLD = 0.55
 # rejecting tangential matches.
 DOCUMENT_SIMILARITY_THRESHOLD = 0.6
 
-VOSK_MODEL_PATH = os.path.join(
-    str(resource_dir()),
-    "models",
-    "vosk",
-    "vosk-model-small-en-us-0.15"
-)
+VOSK_MODEL_PATH = os.path.join(os.path.expanduser("~"), ".cache", "vosk", "vosk-model-small-en-us-0.15")
 
 WAKE_WORD = "hey_jarvis"
 

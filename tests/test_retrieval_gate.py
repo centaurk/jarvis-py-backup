@@ -1,5 +1,6 @@
 import json
 
+import config.settings as settings
 import core.ai.ollama_engine as engine
 
 
@@ -47,8 +48,8 @@ def test_reply_generation_is_bounded(monkeypatch):
 
     # Stop at the turn markers the model invents when it starts a new dialogue.
     assert any("User:" in stop for stop in options.get("stop", []))
-    assert options.get("num_ctx") == 2048
-    assert captured.get("keep_alive") == "10m"
+    assert options.get("num_ctx") == settings.LLM_NUM_CTX
+    assert captured.get("keep_alive") == settings.LLM_KEEP_ALIVE
 
 
 def test_chitchat_skips_retrieval():

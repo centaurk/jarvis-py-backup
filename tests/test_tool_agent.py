@@ -1,3 +1,4 @@
+import config.settings as settings
 from core.agent import tool_agent
 from core.agent import registry
 
@@ -103,7 +104,7 @@ def test_decide_tool_caps_generation(monkeypatch):
     opts = captured["json"]["options"]
     assert opts["num_predict"] <= 100      # bounded so selection returns fast
     assert opts["temperature"] == 0        # deterministic JSON
-    assert opts["num_ctx"] == 2048
+    assert opts["num_ctx"] == settings.LLM_NUM_CTX
 
 
 def test_deterministic_tools_are_hidden_from_the_llm_selector():

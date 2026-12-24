@@ -252,32 +252,23 @@ def command():
 
     online = is_online()
 
-    mode = "online" if online else "offline"
+    mode = "Vosk-first" if online else "Vosk-offline"
 
     print(f"Recognizing ({mode})...")
 
-    if online:
+    result = recognize_offline(
+        recognizer,
+        audio
+    )
 
-        result = recognize_online(
-            recognizer,
-            audio
+    if online and (not result or result == "none"):
+
+        logger.info(
+            "Vosk STT returned no usable text, "
+            "falling back to Google STT"
         )
 
-        if result is None:
-
-            logger.info(
-                "Online STT unreachable, "
-                "falling back to offline"
-            )
-
-            result = recognize_offline(
-                recognizer,
-                audio
-            )
-
-    else:
-
-        result = recognize_offline(
+        result = recognize_online(
             recognizer,
             audio
         )

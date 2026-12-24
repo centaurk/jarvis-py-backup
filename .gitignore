@@ -47,3 +47,19 @@ workspace/
 
 # Scratch HUD screenshots — debug captures, never committed
 _hud_shot.png
+.local-checkpoints/
+.venv/
+.pytest_cache/
+*.log
+*.bak
+*.patch
+*.before
+.env.*
+data/company/
+data/profile/user_profile.json
+models/**/*.onnx
+models/**/*.pt
+models/**/*.pth
+models/**/*.bin
+models/**/*.safetensors
+models/**/*.gguf

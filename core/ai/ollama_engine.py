@@ -395,7 +395,7 @@ def ask_llm(prompt, detailed=False):
             OLLAMA_URL,
             json=payload,
             stream=True,
-            timeout=60
+            timeout=240
         )
 
         if not response.ok:
